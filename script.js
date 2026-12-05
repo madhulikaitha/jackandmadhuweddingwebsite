@@ -166,14 +166,11 @@ if (rsvpForm) {
 
   const setGuestCount = (value) => {
     const next = Math.max(0, Math.min(maxGuests, value));
-    guestInput.value = next === 0 ? "" : String(next);
+    guestInput.value = String(next);
   };
 
   decrement.addEventListener("click", () => setGuestCount(guestCount() - 1));
-  increment.addEventListener("click", () => {
-    const current = guestCount();
-    setGuestCount(current === 0 ? 1 : current + 1);
-  });
+  increment.addEventListener("click", () => setGuestCount(guestCount() + 1));
 
   guestInput.addEventListener("input", () => {
     const digits = guestInput.value.replace(/\D/g, "");
@@ -191,7 +188,11 @@ if (rsvpForm) {
     guestInput.disabled = Boolean(declining);
     decrement.disabled = Boolean(declining);
     increment.disabled = Boolean(declining);
-    if (declining) guestInput.value = "";
+    if (declining) {
+      guestInput.value = "";
+    } else if (selected && guestInput.value.trim() === "") {
+      guestInput.value = "0";
+    }
   };
 
   rsvpForm.querySelectorAll("input[name='attending']").forEach((input) => {
@@ -216,7 +217,6 @@ if (rsvpForm) {
 
     const name = rsvpForm.name.value.trim();
     const attending = rsvpForm.querySelector("input[name='attending']:checked");
-    const guests = guestInput.value.trim();
     let valid = true;
 
     if (!name) {
@@ -230,17 +230,15 @@ if (rsvpForm) {
     }
 
     const accepting = attending && attending.value === "Joyfully accepts";
-    if (accepting && (!guests || Number(guests) < 1)) {
-      showError("guests-error", "Please include how many guests will be attending.");
-      valid = false;
-    }
+    const guestTotal = accepting ? guestCount() : 0;
+    if (accepting) guestInput.value = String(guestTotal);
 
     if (!valid) return;
 
     const data = new FormData(rsvpForm);
     data.set("name", name);
     data.set("attending", attending.value);
-    data.set("guests", accepting ? guests : "0");
+    data.set("guests", String(guestTotal));
     data.set("_subject", `Wedding RSVP from ${name}`);
 
     submitButton.disabled = true;
