@@ -10,6 +10,26 @@ const faqs = [
       "We would love for our guests to dress in semi formal or cocktail attire. Think elegant evening dresses, suits, dress shirts, or similar attire. As part of the celebration will take place outdoors, we recommend choosing shoes that are comfortable on grass.",
   },
   {
+    question: "What colors should I wear?",
+    answer:
+      "We would love for our guests to dress in the colors of a winter palette: rich jewel tones, evergreens, and soft metallics. Men, we kindly ask that you avoid navy blue. Women, we kindly ask that you avoid burgundy and white.",
+    palette: [
+      {
+        colors: [
+          { name: "Emerald", hex: "#0E6B56" },
+          { name: "Pine", hex: "#1E3A32" },
+          { name: "Teal", hex: "#1A5C68" },
+          { name: "Sapphire", hex: "#1E4E9A" },
+          { name: "Plum", hex: "#5C3856" },
+          { name: "Charcoal", hex: "#3A3F44" },
+          { name: "Black", hex: "#171717" },
+          { name: "Silver", hex: "#C6C9CC" },
+          { name: "Gold", hex: "#C4A56B" },
+        ],
+      },
+    ],
+  },
+  {
     question: "Where can I park?",
     answer:
       "Street parking will be available along the surrounding neighborhood streets. We kindly ask that you park considerately, keeping driveways, mailboxes, and neighboring entrances clear. We recommend arriving a little early to allow time to find parking and make your way to the ceremony.",
@@ -69,10 +89,62 @@ if (list) faqs.forEach((item, index) => {
 
   button.append(label, icon);
 
-  const answer = document.createElement("p");
+  const answer = document.createElement("div");
   answer.className = "faq-answer";
   answer.id = id;
-  answer.textContent = item.answer;
+
+  const copy = document.createElement("p");
+  copy.textContent = item.answer;
+  answer.append(copy);
+
+  if (item.palette) {
+    const palette = document.createElement("div");
+    palette.className = "color-palette";
+
+    item.palette.forEach((group) => {
+      if (group.label) {
+        const heading = document.createElement("p");
+        heading.className = "palette-label";
+        heading.textContent = group.label;
+        palette.append(heading);
+      }
+
+      const row = document.createElement("div");
+      row.className = "palette-row";
+
+      group.colors.forEach((color) => {
+        const swatch = document.createElement("div");
+        swatch.className = "swatch";
+
+        const chip = document.createElement("span");
+        chip.className = "swatch-chip";
+        chip.style.backgroundColor = color.hex;
+        chip.setAttribute("role", "img");
+        chip.setAttribute(
+          "aria-label",
+          color.note ? `${color.name}, ${color.note}` : color.name
+        );
+
+        const name = document.createElement("span");
+        name.className = "swatch-name";
+        name.textContent = color.name;
+        swatch.append(chip, name);
+
+        if (color.note) {
+          const note = document.createElement("span");
+          note.className = "swatch-note";
+          note.textContent = color.note;
+          swatch.append(note);
+        }
+
+        row.append(swatch);
+      });
+
+      palette.append(row);
+    });
+
+    answer.append(palette);
+  }
 
   button.addEventListener("click", () => {
     const open = article.classList.toggle("is-open");

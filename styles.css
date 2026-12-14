@@ -383,14 +383,69 @@ img {
 
 .faq-answer {
   display: none;
-  max-width: 38em;
+  max-width: 40em;
   margin: 0 0 0.75em;
   padding: 0;
+  color: var(--ivory);
+}
+
+.faq-answer p {
+  margin: 0 0 0.75em;
   font-family: "Cormorant Garamond", Palatino, serif;
   font-size: clamp(1rem, 1.67vw, 1.5rem);
   font-weight: 400;
   line-height: 1.35;
+}
+
+.color-palette {
+  margin: 0.15em 0 0.35em;
+}
+
+.palette-label {
+  margin: 0.85em 0 0.55em;
+  font-family: "Cormorant Garamond", Palatino, serif;
+  font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.palette-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.85rem 1.15rem;
+}
+
+.swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 3.6rem;
+  text-align: center;
+}
+
+.swatch-chip {
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 1px solid rgba(242, 239, 222, 0.72);
+  border-radius: 50%;
+}
+
+.swatch-name,
+.swatch-note {
+  font-family: "Cormorant Garamond", Palatino, serif;
+  font-weight: 400;
+  line-height: 1.15;
   color: var(--ivory);
+}
+
+.swatch-name {
+  margin-top: 0.28rem;
+  font-size: 0.82rem;
+}
+
+.swatch-note {
+  font-size: 0.75rem;
 }
 
 .faq-item.is-open .faq-question {
