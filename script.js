@@ -27,7 +27,7 @@ const faqs = [
   {
     question: "When should I RSVP by?",
     answer:
-      "Please RSVP by December 10, 2026. If we have not received your RSVP by this date, we will unfortunately have to mark you as not attending so that we can finalize arrangements with our vendors.",
+      "Please RSVP by December 23, 2026. If we have not received your RSVP by this date, we will unfortunately have to mark you as not attending so that we can finalize arrangements with our vendors.",
   },
   {
     question: "Will dinner be served?",
@@ -165,7 +165,7 @@ if (rsvpForm) {
   };
 
   const setGuestCount = (value) => {
-    const next = Math.max(0, Math.min(maxGuests, value));
+    const next = Math.max(1, Math.min(maxGuests, value));
     guestInput.value = String(next);
   };
 
@@ -190,8 +190,8 @@ if (rsvpForm) {
     increment.disabled = Boolean(declining);
     if (declining) {
       guestInput.value = "";
-    } else if (selected && guestInput.value.trim() === "") {
-      guestInput.value = "0";
+    } else if (selected && (guestInput.value.trim() === "" || guestInput.value.trim() === "0")) {
+      guestInput.value = "1";
     }
   };
 
@@ -231,7 +231,10 @@ if (rsvpForm) {
 
     const accepting = attending && attending.value === "Joyfully accepts";
     const guestTotal = accepting ? guestCount() : 0;
-    if (accepting) guestInput.value = String(guestTotal);
+    if (accepting && guestTotal < 1) {
+      showError("guests-error", "Please enter 1 if you are attending on your own, or the total number in your party.");
+      valid = false;
+    }
 
     if (!valid) return;
 
