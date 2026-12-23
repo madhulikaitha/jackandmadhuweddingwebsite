@@ -44,7 +44,7 @@
     </header>
 
     <main class="rsvp-main">
-      <section class="rsvp-card" aria-labelledby="upload-title">
+      <section class="rsvp-card photos-card" aria-labelledby="upload-title">
         <h1 id="upload-title">ADD YOUR PHOTOS</h1>
         <p class="rsvp-lead">
           Choose photos from your phone. They will appear in the album. No app and no sign-in.
@@ -56,7 +56,16 @@
           </label>
         </div>
         <p class="photo-status" id="photo-status" role="status"></p>
-        <p class="upload-album-link"><a href="photos.html">See the album</a></p>
+        <p class="photo-empty" id="photo-empty">Memories of our first steps as a family will gather here.</p>
+        <div class="photo-grid" id="photo-grid" hidden></div>
+
+        <dialog class="photo-view" id="photo-view" aria-label="Photo">
+          <img id="photo-view-img" alt="" />
+          <div class="photo-view-actions">
+            <button class="photo-save" id="photo-save" type="button">SAVE PHOTO</button>
+            <button class="photo-view-close" id="photo-view-close" type="button">CLOSE</button>
+          </div>
+        </dialog>
       </section>
     </main>
 

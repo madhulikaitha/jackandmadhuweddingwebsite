@@ -839,17 +839,6 @@ img {
   font-size: 1.05rem;
 }
 
-.upload-album-link {
-  margin: 1.35rem 0 0;
-  text-align: center;
-  font-family: "Cormorant Garamond", Palatino, "Palatino Linotype", serif;
-  font-size: 1.15rem;
-}
-
-.upload-album-link a {
-  color: inherit;
-}
-
 a:focus:not(:focus-visible),
 button:focus:not(:focus-visible),
 input:focus:not(:focus-visible),
