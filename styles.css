@@ -819,14 +819,35 @@ img {
 
 .photo-add-button input {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.page-upload .photo-add {
+  margin-top: 1.6rem;
+}
+
+.page-upload .photo-add-button {
+  width: min(18rem, 100%);
+  min-height: 3.25rem;
+  padding: 0.9rem 1.6rem;
+  font-size: 1.05rem;
+}
+
+.upload-album-link {
+  margin: 1.35rem 0 0;
+  text-align: center;
+  font-family: "Cormorant Garamond", Palatino, "Palatino Linotype", serif;
+  font-size: 1.15rem;
+}
+
+.upload-album-link a {
+  color: inherit;
 }
 
 a:focus:not(:focus-visible),

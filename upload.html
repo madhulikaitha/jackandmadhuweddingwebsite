@@ -12,7 +12,7 @@
     />
     <link rel="stylesheet" href="styles.css" />
   </head>
-  <body class="page-photos">
+  <body class="page-photos page-upload">
     <header class="site-header">
       <a class="logo-link" href="index.html">
         <span class="logo">
@@ -45,18 +45,18 @@
 
     <main class="rsvp-main">
       <section class="rsvp-card" aria-labelledby="upload-title">
-        <h1 id="upload-title">ADD A PHOTO</h1>
+        <h1 id="upload-title">ADD YOUR PHOTOS</h1>
         <p class="rsvp-lead">
-          Add a picture from before the ceremony or after it. It will appear in the album.
+          Choose photos from your phone. They will appear in the album. No app and no sign-in.
         </p>
         <div class="photo-add">
           <label class="photo-add-button">
-            <span>ADD A PHOTO</span>
-            <input id="photo-file" type="file" accept="image/*" />
+            <span>CHOOSE PHOTOS</span>
+            <input id="photo-file" type="file" accept="image/*" multiple />
           </label>
         </div>
         <p class="photo-status" id="photo-status" role="status"></p>
-        <p class="rsvp-thanks" id="upload-thanks" hidden></p>
+        <p class="upload-album-link"><a href="photos.html">See the album</a></p>
       </section>
     </main>
 

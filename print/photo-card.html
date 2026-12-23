@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Photo QR card — John Wright &amp; Madhulika</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --cream: #f2efde;
+        --ink: #111111;
+        --card-w: 4in;
+        --card-h: 6in;
+        --qr-size: 2.55in;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: #e7e2d2;
+        color: var(--ink);
+      }
+
+      .screen-note {
+        max-width: 26rem;
+        margin: 1.15rem auto 0;
+        padding: 0 1rem;
+        text-align: center;
+        font-family: "Cormorant Garamond", Palatino, serif;
+        font-size: 1.1rem;
+        line-height: 1.4;
+      }
+
+      .card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: min(var(--card-w), calc(100vw - 1.25rem));
+        aspect-ratio: 4 / 6;
+        margin: 1.15rem auto 2rem;
+        padding: 0.38in 0.32in 0.36in;
+        background: var(--cream);
+        text-align: center;
+      }
+
+      .mark {
+        display: block;
+        width: 0.48in;
+        height: auto;
+        margin: 0 0 0.14in;
+        flex: none;
+      }
+
+      .prompt {
+        margin: 0;
+        font-family: "Cormorant Garamond", Palatino, serif;
+        font-size: 0.21in;
+        font-weight: 600;
+        letter-spacing: 0.07em;
+        line-height: 1.15;
+        flex: none;
+      }
+
+      .qr {
+        display: block;
+        width: var(--qr-size);
+        height: var(--qr-size);
+        margin: 0.18in 0 0;
+        flex: none;
+        background: transparent;
+      }
+
+      .steps {
+        margin: 0.18in 0 0;
+        max-width: 3.25in;
+        font-family: "Cormorant Garamond", Palatino, serif;
+        font-size: 0.155in;
+        line-height: 1.32;
+        flex: none;
+      }
+
+      @page {
+        size: 4in 6in;
+        margin: 0;
+      }
+
+      @media print {
+        body {
+          margin: 0;
+          background: #fff;
+        }
+
+        .screen-note {
+          display: none;
+        }
+
+        .card {
+          width: var(--card-w);
+          height: var(--card-h);
+          max-height: none;
+          margin: 0;
+          padding: 0.38in 0.32in 0.36in;
+          break-inside: avoid;
+          page-break-after: always;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <p class="screen-note">
+      Print on 4&nbsp;&times;&nbsp;6 inch matte photo cards or paper. In the print dialog choose
+      <strong>actual size</strong> or <strong>100%</strong>, not “fit to page.” One card per sheet.
+      Keep the QR code at least 2.5&nbsp;inches wide for easy scanning.
+    </p>
+    <article class="card">
+      <img class="mark" src="../assets/logo.svg" alt="" />
+      <p class="prompt">SCAN TO ADD YOUR PHOTOS</p>
+      <img
+        class="qr"
+        src="upload-qr.png?v=2"
+        width="1170"
+        height="1170"
+        alt="QR code that opens the photo upload page"
+      />
+      <p class="steps">
+        Open your camera, point it at this code, and tap the link. Choose photos from your phone. No
+        app and no sign-in.
+      </p>
+    </article>
+  </body>
+</html>

@@ -366,26 +366,25 @@ function setPhotoStatus(message, isError) {
   status.classList.toggle("is-error", Boolean(isError && message));
 }
 
-function compressPhoto(file) {
+function canvasToJpeg(source, width, height) {
+  const longest = Math.max(width, height);
+  const scale = Math.min(1, 2000 / longest);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  canvas.getContext("2d").drawImage(source, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("compress"))), "image/jpeg", 0.82);
+  });
+}
+
+function loadImage(file) {
   return new Promise((resolve, reject) => {
     const image = new Image();
     const source = URL.createObjectURL(file);
     image.onload = () => {
-      const longest = Math.max(image.width, image.height);
-      const scale = Math.min(1, 2000 / longest);
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(image.width * scale));
-      canvas.height = Math.max(1, Math.round(image.height * scale));
-      canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
-      canvas.toBlob(
-        (blob) => {
-          URL.revokeObjectURL(source);
-          if (blob) resolve(blob);
-          else reject(new Error("compress"));
-        },
-        "image/jpeg",
-        0.82
-      );
+      URL.revokeObjectURL(source);
+      resolve(image);
     };
     image.onerror = () => {
       URL.revokeObjectURL(source);
@@ -393,6 +392,48 @@ function compressPhoto(file) {
     };
     image.src = source;
   });
+}
+
+async function compressPhoto(file) {
+  if (window.createImageBitmap) {
+    try {
+      const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+      try {
+        return await canvasToJpeg(bitmap, bitmap.width, bitmap.height);
+      } finally {
+        bitmap.close();
+      }
+    } catch {
+      // Some phones cannot decode every camera format this way.
+    }
+  }
+
+  try {
+    const image = await loadImage(file);
+    return await canvasToJpeg(image, image.width, image.height);
+  } catch {
+    const type = (file.type || "").toLowerCase();
+    if (["image/jpeg", "image/png", "image/webp"].includes(type) && file.size <= 8000000) return file;
+    throw new Error("read");
+  }
+}
+
+async function sendPhoto(blob) {
+  let lastError = new Error("upload");
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const response = await fetch(photoApi("/api/photos"), {
+        method: "POST",
+        headers: { "Content-Type": blob.type || "image/jpeg" },
+        body: blob,
+      });
+      if (response.ok) return;
+      lastError = new Error("upload");
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError;
 }
 
 async function loadAlbum() {
@@ -480,12 +521,13 @@ const photoFile = document.querySelector("#photo-file");
 
 if (photoFile) {
   photoFile.addEventListener("change", async () => {
-    const file = photoFile.files && photoFile.files[0];
+    const files = Array.from(photoFile.files || []);
     photoFile.value = "";
-    if (!file) return;
+    if (!files.length) return;
 
     const label = photoFile.closest(".photo-add-button");
     const labelText = label ? label.querySelector("span") : null;
+    const originalLabel = labelText ? labelText.textContent : "";
     const api = photoApi("/api/photos");
     if (!api) {
       setPhotoStatus("Photo saving will open once the storage account is connected.", true);
@@ -495,42 +537,40 @@ if (photoFile) {
     if (label) label.classList.add("is-busy");
     if (labelText) labelText.textContent = "ADDING";
     photoFile.disabled = true;
-    setPhotoStatus("");
 
-    try {
-      const prepared = await compressPhoto(file);
-      const response = await fetch(api, {
-        method: "POST",
-        headers: { "Content-Type": "image/jpeg" },
-        body: prepared,
-      });
-      if (!response.ok) throw new Error("upload");
-      const thanks = document.querySelector("#upload-thanks");
-      if (thanks) {
-        if (label) label.hidden = true;
-        thanks.hidden = false;
-        thanks.textContent = "Thank you. Your photo is in the album.";
-        const albumLink = document.createElement("a");
-        albumLink.href = "photos.html";
-        albumLink.textContent = "See the album";
-        thanks.append(document.createElement("br"), albumLink);
-      } else {
-        setPhotoStatus("Your photo is in the album.");
-        await loadAlbum();
+    let added = 0;
+    let failed = 0;
+    let unread = 0;
+
+    for (let index = 0; index < files.length; index += 1) {
+      setPhotoStatus(files.length === 1 ? "Adding your photo…" : `Adding photo ${index + 1} of ${files.length}…`);
+      try {
+        const prepared = await compressPhoto(files[index]);
+        await sendPhoto(prepared);
+        added += 1;
+      } catch (error) {
+        if (error && error.message === "read") unread += 1;
+        else failed += 1;
       }
-    } catch (error) {
-      const unread = error && error.message === "read";
-      setPhotoStatus(
-        unread
-          ? "That photo could not be read. Please choose a JPEG or PNG."
-          : "We could not add that photo. Please try again.",
-        true
-      );
-    } finally {
-      photoFile.disabled = false;
-      if (label) label.classList.remove("is-busy");
-      if (labelText && !label.hidden) labelText.textContent = "ADD A PHOTO";
     }
+
+    if (added && !failed && !unread) {
+      setPhotoStatus(added === 1 ? "Your photo is in the album." : `${added} photos are in the album.`);
+    } else if (added) {
+      setPhotoStatus(`${added} added. ${failed + unread} could not be added. Please try those again.`, true);
+    } else if (unread && !failed) {
+      setPhotoStatus("Those photos could not be read. Please choose JPEG or PNG photos.", true);
+    } else {
+      setPhotoStatus("We could not add those photos. Please try again.", true);
+    }
+
+    if (added && document.querySelector("#photo-grid") && !document.querySelector("#manage-form")) {
+      await loadAlbum();
+    }
+
+    photoFile.disabled = false;
+    if (label) label.classList.remove("is-busy");
+    if (labelText) labelText.textContent = originalLabel;
   });
 }
 
